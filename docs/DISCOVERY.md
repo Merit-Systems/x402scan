@@ -37,7 +37,7 @@ Supported URLs:
 For each paid operation:
 - declare `x-payment-info`
 - include a `402` response in `responses`
-- include `x-payment-info.protocols` (for example `"x402"`)
+- include `x-payment-info.protocols` as an array of protocol objects (for example `[{ "x402": {} }]`); plain strings such as `["x402"]` do not match the structured schema, and the `price` is then not read
 - include valid pricing metadata via `x-payment-info.price`:
   - fixed: `{ mode: "fixed", currency: "USD", amount: "0.05" }`
   - dynamic: `{ mode: "dynamic", currency: "USD", min: "0.01", max: "1.00" }`
