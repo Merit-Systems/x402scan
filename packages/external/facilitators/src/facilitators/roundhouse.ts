@@ -1,5 +1,5 @@
 import { Network } from '../types';
-import { USDC_BASE_TOKEN } from '../constants';
+import { USDC_BASE_TOKEN, USDC_SOLANA_TOKEN } from '../constants';
 
 import type { Facilitator, FacilitatorConfig } from '../types';
 
@@ -29,6 +29,13 @@ export const roundhouseFacilitator = {
         deprecated: true,
         tokens: [USDC_BASE_TOKEN],
         dateOfFirstTransaction: new Date('2026-07-10'),
+      },
+    ],
+    [Network.SOLANA]: [
+      {
+        address: 'FAC42xNoVBZctsRJqwNcRZnXCwmGZvfHcZLD7hQPXuwu',
+        tokens: [USDC_SOLANA_TOKEN],
+        dateOfFirstTransaction: new Date('2026-10-27'),
       },
     ],
   },
