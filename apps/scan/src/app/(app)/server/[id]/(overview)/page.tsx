@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { HeaderCard, LoadingHeaderCard } from './_components/header';
 import { api, HydrateClient } from '@/trpc/server';
-import { notFound } from 'next/navigation';
 import { Body } from '@/app/_components/layout/page-utils';
 import {
   LoadingOriginResources,
@@ -9,15 +8,13 @@ import {
 } from './_components/resources';
 import { LoadingOriginActivity, OriginActivity } from './_components/activity';
 import { ActivityTimeframe } from '@/types/timeframes';
+import { getOriginFromParam } from '../_lib/get-origin';
 
 export default async function OriginPage({
   params,
 }: PageProps<'/server/[id]'>) {
   const { id } = await params;
-  const origin = await api.public.origins.get(id);
-  if (!origin) {
-    return notFound();
-  }
+  const origin = await getOriginFromParam(id);
 
   await Promise.all([
     api.public.origins.getMetadata.prefetch(id),
