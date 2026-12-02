@@ -40,6 +40,17 @@ export const getAcceptsAddresses = async (input: GetAcceptsAddressesInput) => {
           : undefined,
       },
     },
+    // Several origins can declare the same payTo (e.g. an aggregator that
+    // replays another seller's 402 challenge). Callers group a payTo under
+    // origins[0], so this order decides attribution: an origin with a verified
+    // ownership proof first, then the origin registered first. Without an
+    // explicit order the label follows Postgres row order and flips between
+    // chain views and cache cycles.
+    orderBy: [
+      { verified: 'desc' },
+      { resourceRel: { origin: { createdAt: 'asc' } } },
+      { id: 'asc' },
+    ],
   });
 
   const tQuery = performance.now();
