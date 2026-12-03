@@ -11,6 +11,7 @@ import {
 } from '@/lib/cache';
 import { queryRaw } from '@/services/transfers/client';
 import { getTimeRangeFromTimeframe } from '@/lib/time-range';
+import { buildBuyerSellersOrderByColumn } from './order-by';
 
 import type { paginatedQuerySchema } from '@/lib/pagination';
 
@@ -68,7 +69,7 @@ const listBuyerSellersUncached = async (
     FROM "TransferEvent" t
     ${whereClause}
     GROUP BY t.recipient
-    ORDER BY ${Prisma.raw(`"${sorting.id}"`)} ${sorting.desc ? Prisma.raw('DESC') : Prisma.raw('ASC')}
+    ORDER BY ${Prisma.raw(buildBuyerSellersOrderByColumn(sorting))}
     LIMIT ${pagination.page_size}
     OFFSET ${offset}`,
     z.array(

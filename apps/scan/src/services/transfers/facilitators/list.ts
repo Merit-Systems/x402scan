@@ -20,6 +20,7 @@ import {
   type paginatedQuerySchema,
 } from '@/lib/pagination';
 import { getMaterializedViewSuffix } from '@/lib/time-range';
+import { buildFacilitatorsOrderByColumn } from './order-by';
 
 const FACILITATORS_SORT_IDS = [
   'tx_count',
@@ -44,16 +45,6 @@ const listTopFacilitatorsUncached = async (
 
   const mvTimeframe = getMaterializedViewSuffix(timeframe);
   const tableName = `stats_aggregated_${mvTimeframe}`;
-
-  const sortColumnMap = {
-    tx_count: 'tx_count',
-    total_amount: 'total_amount',
-    latest_block_timestamp: 'latest_block_timestamp',
-    unique_buyers: 'unique_buyers',
-    unique_sellers: 'unique_sellers',
-  } satisfies Record<FacilitatorsSortId, string>;
-  const sortColumn = sortColumnMap[sorting.id];
-  const sortDirection = Prisma.raw(sorting.desc ? 'DESC' : 'ASC');
 
   // Build WHERE clause for materialized view
   const conditions: Prisma.Sql[] = [Prisma.sql`WHERE 1=1`];
@@ -85,7 +76,7 @@ const listTopFacilitatorsUncached = async (
       ${whereClause}
       GROUP BY facilitator_id
       HAVING SUM(total_transactions) >= ${Prisma.raw(MIN_FACILITATOR_TRANSACTIONS.toString())}
-      ORDER BY ${Prisma.raw(sortColumn)} ${sortDirection}
+      ORDER BY ${Prisma.raw(buildFacilitatorsOrderByColumn(sorting))}
       LIMIT ${pagination.page_size}
       OFFSET ${pagination.page * pagination.page_size}
     `,
