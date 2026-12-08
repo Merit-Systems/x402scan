@@ -1,11 +1,28 @@
 import { Network } from '../types';
 import { USDC_BASE_TOKEN, USDC_SOLANA_TOKEN } from '../constants';
 
-import type { Facilitator, FacilitatorConfig } from '../types';
+import type { Facilitator, FacilitatorConfigConstructor } from '../types';
 
-export const anseta: FacilitatorConfig = {
+interface AnsetaProps {
+  apiKey: string;
+}
+
+export const anseta: FacilitatorConfigConstructor<AnsetaProps> = ({
+  apiKey,
+}) => ({
   url: 'https://x402-facilitator.anseta.com',
-};
+  createAuthHeaders: () => {
+    return Promise.resolve({
+      verify: {
+        Authorization: `Bearer ${apiKey}`,
+      },
+      settle: {
+        Authorization: `Bearer ${apiKey}`,
+      },
+      supported: {},
+    });
+  },
+});
 
 export const ansetaFacilitator = {
   id: 'anseta',
@@ -32,4 +49,4 @@ export const ansetaFacilitator = {
       },
     ],
   },
-} as const satisfies Facilitator;
+} as const satisfies Facilitator<AnsetaProps>;
