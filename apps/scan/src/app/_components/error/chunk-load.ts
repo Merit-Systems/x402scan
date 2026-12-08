@@ -9,7 +9,7 @@ const RELOAD_COOLDOWN_MS = 60_000;
 // webpack throws `ChunkLoadError: Loading chunk <id> failed`. Both mean a script
 // request failed (flaky network, blocked request, or a stale client after a
 // deploy), not that app code is broken — a reload fetches a consistent set.
-export const isChunkLoadError = (error: Error) =>
+const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
   /Failed to load chunk|Loading (CSS )?chunk [\w-]+ failed/i.test(
     error.message
