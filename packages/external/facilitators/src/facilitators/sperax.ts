@@ -7,6 +7,10 @@ export const sperax: FacilitatorConfig = {
   url: 'https://x402.sperax.io',
 };
 
+export const speraxDiscovery: FacilitatorConfig = {
+  url: 'https://x402.sperax.io',
+};
+
 export const speraxFacilitator = {
   id: 'sperax',
   metadata: {
@@ -16,6 +20,7 @@ export const speraxFacilitator = {
     color: '#7C83FD',
   },
   config: sperax,
+  discoveryConfig: speraxDiscovery,
   addresses: {
     [Network.BASE]: [
       {
