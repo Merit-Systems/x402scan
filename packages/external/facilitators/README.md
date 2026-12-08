@@ -126,6 +126,7 @@ This package includes pre-configured integrations for the following X402 facilit
 | **Bitrefill**        | BASE, SOLANA  | No        | No                           |
 | **Cascade**          | BASE, SOLANA  | No        | No                           |
 | **three.ws**         | SOLANA        | ✅ Yes    | No                           |
+| **Anseta**           | BASE, SOLANA  | No        | Yes - API key                |
 
 ### Import Individual Facilitators
 
