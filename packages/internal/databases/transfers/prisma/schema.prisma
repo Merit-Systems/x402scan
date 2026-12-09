@@ -14,11 +14,14 @@ model TransferEvent {
   transaction_from String
   sender           String
   recipient        String
+  /// Transfer amount in 6-decimal base units (1_000_000 = 1 USD), normalized at ingest
+  /// so tokens with other decimals (e.g. 18-decimal USDs) sum consistently.
   amount           Float
   block_timestamp  DateTime
   tx_hash          String
   chain            String
   provider         String
+  /// Decimals of the source token as reported on-chain (not the decimals of `amount`).
   decimals         Int
   facilitator_id   String
   log_index        Int?

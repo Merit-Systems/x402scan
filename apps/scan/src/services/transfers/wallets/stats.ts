@@ -8,7 +8,7 @@ import { getMaterializedViewSuffix } from '@/lib/time-range';
 
 type WalletStatsInput = {
   address: string;
-  chain?: 'base' | 'solana';
+  chain?: 'base' | 'solana' | 'arbitrum';
   timeframe: number;
 };
 

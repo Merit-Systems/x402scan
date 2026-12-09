@@ -7,4 +7,5 @@ const getFacilitatorsByNetwork = function (network: Network) {
 
 export const baseFacilitators = getFacilitatorsByNetwork(Network.BASE);
 export const polygonFacilitators = getFacilitatorsByNetwork(Network.POLYGON);
+export const arbitrumFacilitators = getFacilitatorsByNetwork(Network.ARBITRUM);
 export const solanaFacilitators = getFacilitatorsByNetwork(Network.SOLANA);

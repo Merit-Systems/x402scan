@@ -229,7 +229,7 @@ const v2OutputSchemaCandidateSchema = z3.object({
 // NOTE(shafu): we need this for the agent tools
 export function coerceAcceptForV1Schema<
   A extends {
-    maxAmountRequired?: string | number | bigint;
+    maxAmountRequired?: { toFixed: () => string };
     outputSchema?: unknown;
   },
 >(params: { x402Version: number; accept: A }) {
@@ -268,8 +268,9 @@ export function coerceAcceptForV1Schema<
 
   return {
     ...rest,
-    maxAmountRequired:
-      maxAmountRequired === undefined ? undefined : String(maxAmountRequired),
+    // A Decimal(78, 0) stringifies as 1e+21 once it passes 21 digits, which is
+    // every 18-decimal amount above 1000 tokens, so print it in full.
+    maxAmountRequired: maxAmountRequired?.toFixed(),
     outputSchema: coercedOutputSchema,
   };
 }

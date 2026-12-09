@@ -118,6 +118,7 @@ enum AcceptsNetwork {
   solana
   polygon
   optimism
+  arbitrum
 }
 
 model Accepts {
@@ -126,7 +127,10 @@ model Accepts {
   scheme            String
   description       String
   network           AcceptsNetwork
-  maxAmountRequired BigInt
+  // Amount in the asset's smallest unit. Decimal(78, 0) because 18-decimal
+  // tokens overflow int64 above about 9.22 tokens; read it with `toBigInt`
+  // from `@/lib/token`, never `Number()`.
+  maxAmountRequired Decimal        @db.Decimal(78, 0)
   resource          String
   mimeType          String
   payTo             String

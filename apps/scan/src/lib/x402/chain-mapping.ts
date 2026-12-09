@@ -13,6 +13,7 @@ const EvmNetworkToChainId = {
   sei: 1329,
   'sei-testnet': 1328,
   polygon: 137,
+  arbitrum: 42161,
   'polygon-amoy': 80002,
   peaq: 3338,
   story: 1514,

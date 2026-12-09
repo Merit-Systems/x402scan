@@ -45,7 +45,9 @@ export const getAgentConfiguration = async (id: string, userId?: string) => {
               SELECT JSON_AGG(
                 JSONB_BUILD_OBJECT(
                   'description', a2.description,
-                  'maxAmountRequired', a2."maxAmountRequired"
+                  'network', a2.network,
+                  'asset', a2.asset,
+                  'maxAmountRequired', a2."maxAmountRequired"::text
                 )
               )
               FROM "Accepts" a2
@@ -145,7 +147,11 @@ export const getAgentConfiguration = async (id: string, userId?: string) => {
             accepts: z.array(
               z.object({
                 description: z.string(),
-                maxAmountRequired: z.number(),
+                network: z.string(),
+                asset: z.string(),
+                // Smallest-unit integer as text: a JSON number would lose
+                // precision above 2^53, which 18-decimal amounts exceed.
+                maxAmountRequired: z.string(),
               })
             ),
           })

@@ -112,10 +112,10 @@ export function paginatedResponse(
 
 /**
  * Cast validated chain string to Chain enum.
- * Safe because Zod already validates the value is 'base' | 'solana'.
+ * Safe because Zod already validates the value is 'base' | 'solana' | 'arbitrum'.
  */
 export function asChain(
-  chain: 'base' | 'solana' | undefined
+  chain: 'base' | 'solana' | 'arbitrum' | undefined
 ): Chain | undefined {
   return chain as Chain | undefined;
 }

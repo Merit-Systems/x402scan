@@ -15,7 +15,7 @@ import {
 import { Header } from './header/index';
 import {
   formatPricingLabel,
-  getMaxUsdcAmount,
+  getMaxUsdAmount,
   getResourceAuthMode,
 } from './utils';
 
@@ -192,7 +192,7 @@ const ResourcePricing: React.FC<{
 }> = ({ accepts, pricingMode, price }) => {
   const isDynamic =
     pricingMode === 'dynamic' || accepts.some(a => a.scheme !== 'exact');
-  const maxUsdAmount = getMaxUsdcAmount(accepts);
+  const maxUsdAmount = getMaxUsdAmount(accepts);
   const label = formatPricingLabel({ maxUsdAmount, isDynamic, price });
 
   return (

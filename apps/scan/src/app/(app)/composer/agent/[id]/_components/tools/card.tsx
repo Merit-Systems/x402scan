@@ -11,6 +11,7 @@ import { Favicon } from '@/app/(app)/_components/favicon';
 import { cleanExternalText } from '@/lib/utils';
 
 import { formatTokenAmount } from '@/lib/token';
+import { getAssetDecimals } from '@/lib/tokens/stablecoins';
 
 import type { RouterOutputs } from '@/trpc/client';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +23,9 @@ interface Props {
 }
 
 export const ToolCard: React.FC<Props> = ({ resource }) => {
+  const pricedAccept = resource.accepts.find(
+    accept => accept.maxAmountRequired !== '0'
+  );
   return (
     <Card>
       <CardHeader className="overflow-hidden">
@@ -33,10 +37,10 @@ export const ToolCard: React.FC<Props> = ({ resource }) => {
             </CardTitle>
             <span className="text-sm font-mono text-primary font-bold">
               {formatTokenAmount(
-                BigInt(
-                  resource.accepts.find(accept => accept.maxAmountRequired)
-                    ?.maxAmountRequired ?? 0
-                )
+                BigInt(pricedAccept?.maxAmountRequired ?? 0),
+                pricedAccept
+                  ? getAssetDecimals(pricedAccept.network, pricedAccept.asset)
+                  : undefined
               )}
             </span>
           </div>

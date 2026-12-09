@@ -3,7 +3,7 @@ import {
   getBazaarMethod,
   parseMinFromPriceString,
   parseMaxFromPriceString,
-  getMaxUsdcAmount,
+  getMaxUsdAmount,
   formatPricingLabel,
 } from './utils';
 import { Methods } from '@/types/x402';
@@ -228,10 +228,10 @@ describe('formatPricingLabel', () => {
   });
 });
 
-describe('getMaxUsdcAmount', () => {
+describe('getMaxUsdAmount', () => {
   it('prefers known USDC accepts over custom-token accepts', () => {
     expect(
-      getMaxUsdcAmount([
+      getMaxUsdAmount([
         {
           network: 'base',
           asset: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
@@ -248,7 +248,7 @@ describe('getMaxUsdcAmount', () => {
 
   it('returns null when no known USDC accept exists', () => {
     expect(
-      getMaxUsdcAmount([
+      getMaxUsdAmount([
         {
           network: 'solana',
           asset: '6GGY8GViCR5v4xR4Lxb4nfiAJsEoJua5Gj6YecxbJ4BQ',
@@ -263,9 +263,47 @@ describe('getMaxUsdcAmount', () => {
     ).toBeNull();
   });
 
+  it('counts USDC and USDs on Arbitrum as dollars', () => {
+    expect(
+      getMaxUsdAmount([
+        {
+          network: 'arbitrum',
+          asset: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+          maxAmountRequired: 0.01,
+        },
+        {
+          network: 'arbitrum',
+          asset: '0xD74f5255D557944cf7Dd0E45FF521520002D5748',
+          maxAmountRequired: 0.006,
+        },
+      ])
+    ).toBe(0.01);
+    expect(
+      getMaxUsdAmount([
+        {
+          network: 'arbitrum',
+          asset: '0xD74f5255D557944cf7Dd0E45FF521520002D5748',
+          maxAmountRequired: 0.006,
+        },
+      ])
+    ).toBe(0.006);
+  });
+
+  it('does not treat USDs as a dollar amount on another network', () => {
+    expect(
+      getMaxUsdAmount([
+        {
+          network: 'base',
+          asset: '0xD74f5255D557944cf7Dd0E45FF521520002D5748',
+          maxAmountRequired: 5,
+        },
+      ])
+    ).toBeNull();
+  });
+
   it('ignores non-finite USDC amounts', () => {
     expect(
-      getMaxUsdcAmount([
+      getMaxUsdAmount([
         {
           network: 'base',
           asset: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',

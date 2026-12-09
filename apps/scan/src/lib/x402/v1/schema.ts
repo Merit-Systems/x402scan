@@ -38,6 +38,7 @@ const namedNetwork = z3.enum([
   'base-sepolia',
   'avalanche-fuji',
   'base',
+  'arbitrum',
   'sei',
   'sei-testnet',
   'avalanche',

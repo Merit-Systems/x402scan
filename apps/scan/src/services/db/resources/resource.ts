@@ -5,16 +5,17 @@ import { jsonObjectSchema } from '@/lib/json';
 import { z } from 'zod';
 import { toPaginatedResponse } from '@/lib/pagination';
 
-import { supportedChainSchema } from '@/lib/schemas';
+import { indexedChainSchema } from '@/lib/schemas';
 
-import { SUPPORTED_CHAINS } from '@/types/chain';
+import { INDEXED_CHAINS } from '@/types/chain';
 
 import { upsertResourceSchema } from './resource-schema';
+import { selectStorableAccepts } from './storable-accepts';
 import { ensureOriginExists, freeAuthModeFilters } from './origin';
 
 import type { PaginatedQueryParams } from '@/lib/pagination';
 import type { Prisma } from '@x402scan/scan-db';
-import type { SupportedChain } from '@/types/chain';
+import type { IndexedChain } from '@/types/chain';
 
 import {
   createCachedArrayQuery,
@@ -32,12 +33,18 @@ export const upsertResource = async (
     return;
   }
   const baseResource = parsedResourceInput.data;
-  const supportedAccepts = baseResource.accepts.filter(accept =>
-    SUPPORTED_CHAINS.includes(accept.network as SupportedChain)
-  );
-  const unsupportedAccepts = baseResource.accepts.filter(
-    accept => !SUPPORTED_CHAINS.includes(accept.network as SupportedChain)
-  );
+  const { storable: supportedAccepts, skipped: skippedAccepts } =
+    selectStorableAccepts(
+      baseResource.accepts.filter(accept =>
+        INDEXED_CHAINS.includes(accept.network as IndexedChain)
+      )
+    );
+  const unsupportedAccepts = [
+    ...baseResource.accepts.filter(
+      accept => !INDEXED_CHAINS.includes(accept.network as IndexedChain)
+    ),
+    ...skippedAccepts,
+  ];
   if (supportedAccepts.length === 0) {
     return;
   }
@@ -123,7 +130,7 @@ export const upsertResource = async (
             scheme: baseAccepts.scheme,
             description: baseAccepts.description,
             network: baseAccepts.network,
-            maxAmountRequired: BigInt(baseAccepts.maxAmountRequired),
+            maxAmountRequired: baseAccepts.maxAmountRequired,
             resource: resource.resource,
             mimeType: baseAccepts.mimeType,
             payTo: baseAccepts.payTo,
@@ -134,7 +141,7 @@ export const upsertResource = async (
           },
           update: {
             description: baseAccepts.description,
-            maxAmountRequired: BigInt(baseAccepts.maxAmountRequired),
+            maxAmountRequired: baseAccepts.maxAmountRequired,
             mimeType: baseAccepts.mimeType,
             payTo: baseAccepts.payTo,
             maxTimeoutSeconds: baseAccepts.maxTimeoutSeconds,
@@ -301,7 +308,7 @@ export const searchResourcesSchema = z.object({
   resourceIds: z.array(z.string()).optional(),
   showExcluded: z.boolean().optional().default(false),
   showDeprecated: z.boolean().optional().default(false),
-  chains: z.array(supportedChainSchema).optional(),
+  chains: z.array(indexedChainSchema).optional(),
 });
 
 const searchResourcesUncached = async (

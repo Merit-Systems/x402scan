@@ -41,5 +41,6 @@ export interface Token {
 export enum Network {
   BASE = 'base',
   POLYGON = 'polygon',
+  ARBITRUM = 'arbitrum',
   SOLANA = 'solana',
 }
