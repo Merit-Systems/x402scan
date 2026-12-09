@@ -22,6 +22,7 @@ export const upsertResourceSchema = z.object({
           'base_sepolia',
           'avalanche_fuji',
           'base',
+          'arbitrum',
           'sei',
           'sei_testnet',
           'avalanche',

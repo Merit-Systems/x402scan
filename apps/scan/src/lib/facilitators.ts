@@ -17,6 +17,7 @@ export type Facilitator = FacilitatorMetadata & {
 
 const chainMap = {
   [FacilitatorsNetwork.BASE]: Chain.BASE,
+  [FacilitatorsNetwork.ARBITRUM]: Chain.ARBITRUM,
   [FacilitatorsNetwork.POLYGON]: Chain.POLYGON,
   [FacilitatorsNetwork.SOLANA]: Chain.SOLANA,
 } satisfies Record<FacilitatorsNetwork, Chain>;
