@@ -11,6 +11,7 @@ import { Network } from '../types';
 const chainMap = {
   [FacilitatorsNetwork.BASE]: Network.BASE,
   [FacilitatorsNetwork.POLYGON]: Network.POLYGON,
+  [FacilitatorsNetwork.ARBITRUM]: Network.ARBITRUM,
   [FacilitatorsNetwork.SOLANA]: Network.SOLANA,
 } satisfies Record<FacilitatorsNetwork, Network>;
 
