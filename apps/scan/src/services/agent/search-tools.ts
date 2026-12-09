@@ -13,7 +13,7 @@ import type { searchResourcesSchema } from '../db/resources/resource';
 import type { z } from 'zod';
 import type { SupportedChain } from '@/types/chain';
 import { convertTokenAmount } from '@/lib/token';
-import { usdc } from '@/lib/tokens/usdc';
+import { getAssetDecimals } from '@/lib/tokens/stablecoins';
 
 interface X402ToolResponse {
   id: string;
@@ -65,13 +65,16 @@ export async function searchX402Tools(
           .filter(accept =>
             SUPPORTED_CHAINS.includes(accept.network as SupportedChain)
           )
-          .map(accept => ({
-            maxAmountRequired: convertTokenAmount(
-              BigInt(accept.maxAmountRequired),
-              usdc(accept.network as SupportedChain).decimals
-            ),
-            chain: accept.network as SupportedChain,
-          })),
+          .map(accept => {
+            const chain = accept.network as SupportedChain;
+            return {
+              maxAmountRequired: convertTokenAmount(
+                BigInt(accept.maxAmountRequired),
+                getAssetDecimals(chain, accept.asset)
+              ),
+              chain,
+            };
+          }),
       });
     }
   }

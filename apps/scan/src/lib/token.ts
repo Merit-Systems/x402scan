@@ -1,7 +1,18 @@
-import { usdc } from './tokens/usdc';
+import { getAssetDecimals } from './tokens/stablecoins';
 import { formatCurrency } from './utils';
 
-import type { SupportedChain } from '@/types/chain';
+/** An integer amount held as a decimal, such as a Prisma `Decimal(78, 0)`. */
+interface IntegerDecimal {
+  toFixed: (decimalPlaces?: number) => string;
+}
+
+/**
+ * Read an integer token amount as a bigint. A stored `maxAmountRequired` is a
+ * Decimal(78, 0) because 18-decimal amounts overflow int64, and `Number()` on
+ * it would silently lose precision above 2^53.
+ */
+export const toBigInt = (amount: IntegerDecimal): bigint =>
+  BigInt(amount.toFixed(0));
 
 export const convertTokenAmount = (amount: bigint, decimals = 6) => {
   // Convert to string, then use string manipulation to preserve precision
@@ -22,16 +33,23 @@ export const formatTokenAmount = (amount: bigint, decimals = 6) => {
   return formatCurrency(convertTokenAmount(amount, decimals));
 };
 
-/** Convert BigInt maxAmountRequired to a JSON-safe number on accepts records. */
+/**
+ * Convert maxAmountRequired to a JSON-safe number of whole tokens on accepts
+ * records, scaled by each accept's own asset decimals.
+ */
 export const serializeAccepts = <
-  T extends { maxAmountRequired: bigint; network: string },
+  T extends {
+    maxAmountRequired: IntegerDecimal;
+    network: string;
+    asset?: string | null;
+  },
 >(
   accepts: T[]
 ) =>
   accepts.map(a => ({
     ...a,
     maxAmountRequired: convertTokenAmount(
-      a.maxAmountRequired,
-      usdc(a.network as SupportedChain).decimals
+      toBigInt(a.maxAmountRequired),
+      getAssetDecimals(a.network, a.asset)
     ),
   }));

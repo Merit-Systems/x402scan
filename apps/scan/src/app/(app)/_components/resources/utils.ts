@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { formatCurrency, USDC_ADDRESS } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
+import { findStablecoin } from '@/lib/tokens/stablecoins';
 import { jsonValueSchema } from '@/lib/json';
 import { Methods } from '@/types/x402';
 
@@ -57,20 +58,15 @@ function parseFixedUsdPriceString(price: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-function isKnownUsdcAccept(accept: PricingAccept): boolean {
-  if (!accept.asset) return false;
-  if (accept.network === 'base') {
-    return accept.asset.toLowerCase() === USDC_ADDRESS.base;
-  }
-  if (accept.network === 'solana') {
-    return accept.asset === USDC_ADDRESS.solana;
-  }
-  return false;
+// Priced in a USD-pegged stablecoin we recognise (USDC, or USDs on Arbitrum),
+// so its amount can be shown as dollars.
+function isKnownUsdAccept(accept: PricingAccept): boolean {
+  return findStablecoin(accept.network, accept.asset) !== undefined;
 }
 
-export function getMaxUsdcAmount(accepts: PricingAccept[]): number | null {
+export function getMaxUsdAmount(accepts: PricingAccept[]): number | null {
   const usdcAmounts = accepts
-    .filter(isKnownUsdcAccept)
+    .filter(isKnownUsdAccept)
     .map(a => a.maxAmountRequired)
     .filter(Number.isFinite);
   if (usdcAmounts.length === 0) return null;

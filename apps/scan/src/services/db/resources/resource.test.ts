@@ -102,4 +102,44 @@ describe('upsertResourceSchema', () => {
       );
     }
   });
+
+  describe('Arbitrum', () => {
+    const arbitrumAccept = {
+      scheme: 'exact',
+      payTo: '0x402bb1a2b614e4fba1a19b270fb8183fa7e18402',
+      maxTimeoutSeconds: 60,
+      asset: '0xD74f5255D557944cf7Dd0E45FF521520002D5748',
+      // 25 USDs in wei: past int64, the value that broke register-origin.
+      maxAmountRequired: '25000000000000000000',
+    };
+    const parse = (network: string) =>
+      upsertResourceSchema.safeParse({
+        resource: 'https://api.example.com/arbitrum',
+        type: 'http',
+        x402Version: 2,
+        lastUpdated: new Date(),
+        accepts: [{ ...arbitrumAccept, network }],
+      });
+
+    it.each(['eip155:42161', 'arbitrum'])(
+      'normalizes %s to the arbitrum network',
+      network => {
+        const result = parse(network);
+        expect(result.success).toBe(true);
+        if (result.success) {
+          expect(result.data.accepts[0]?.network).toBe('arbitrum');
+        }
+      }
+    );
+
+    it('keeps an amount past int64 as an exact string', () => {
+      const result = parse('eip155:42161');
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.accepts[0]?.maxAmountRequired).toBe(
+          '25000000000000000000'
+        );
+      }
+    });
+  });
 });

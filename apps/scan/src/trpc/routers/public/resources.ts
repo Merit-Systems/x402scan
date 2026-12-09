@@ -32,8 +32,7 @@ import {
   listTagsSchema,
 } from '@/services/db/resources/tag';
 
-import { convertTokenAmount } from '@/lib/token';
-import { usdc } from '@/lib/tokens/usdc';
+import { serializeAccepts } from '@/lib/token';
 import { fetchDiscoveryDocument } from '@/services/discovery';
 import {
   getResourceVerificationStatus,
@@ -41,7 +40,6 @@ import {
 } from '@/services/verification/accepts-verification';
 
 import type { Prisma } from '@x402scan/scan-db';
-import type { SupportedChain } from '@/types/chain';
 import { verifyAnyOwnershipProof } from '@/lib/ownership-proof';
 
 export const resourcesRouter = createTRPCRouter({
@@ -55,13 +53,7 @@ export const resourcesRouter = createTRPCRouter({
     }
     return {
       ...resource,
-      accepts: resource.accepts.map(accept => ({
-        ...accept,
-        maxAmountRequired: convertTokenAmount(
-          accept.maxAmountRequired,
-          usdc(accept.network as SupportedChain).decimals
-        ),
-      })),
+      accepts: serializeAccepts(resource.accepts),
     };
   }),
   list: {
