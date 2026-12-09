@@ -273,6 +273,7 @@ Supported blockchain networks:
 enum Network {
   BASE = 'base',
   POLYGON = 'polygon',
+  ARBITRUM = 'arbitrum',
   SOLANA = 'solana',
 }
 ```
