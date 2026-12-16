@@ -26,8 +26,8 @@ const chainFilterSchema = z
   .describe('Filter by chain');
 
 // Resource listings take every listed chain, like `chains` in resources-search.
-// Transfer and stats endpoints keep chainFilterSchema: 4663 transfers are not
-// indexed.
+// Transfer and stats endpoints keep chainFilterSchema: 4663 and 42220 transfers
+// are not indexed.
 const listedChainFilterSchema = listedChainSchema
   .optional()
   .describe('Filter by chain');
@@ -107,7 +107,7 @@ export const resourcesSearchQuerySchema = paginationSchema.extend({
   chains: z
     .string()
     .optional()
-    .describe('Comma-separated chains to filter by (base, solana, robinhood)'),
+    .describe('Comma-separated chains to filter by (base, solana, robinhood, celo)'),
 });
 
 export const originResourcesQuerySchema = paginationSchema.extend({

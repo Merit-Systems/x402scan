@@ -119,6 +119,7 @@ enum AcceptsNetwork {
   polygon
   optimism
   robinhood
+  celo
 }
 
 model Accepts {

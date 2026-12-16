@@ -29,6 +29,7 @@ export const upsertResourceSchema = z.object({
           'solana_devnet',
           'solana',
           'robinhood',
+          'celo',
         ]),
         z
           .string()

@@ -7,5 +7,6 @@ export const chainToAuthProviderId = {
   [Chain.POLYGON]: SIWE_PROVIDER_ID,
   [Chain.OPTIMISM]: SIWE_PROVIDER_ID,
   [Chain.ROBINHOOD]: SIWE_PROVIDER_ID,
+  [Chain.CELO]: SIWE_PROVIDER_ID,
   [Chain.SOLANA]: SIWS_PROVIDER_ID,
 } satisfies Record<Chain, string>;

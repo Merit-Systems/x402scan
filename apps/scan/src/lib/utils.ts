@@ -98,6 +98,7 @@ export const USDC_ADDRESS = {
     'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' as SolanaAddress,
   [Chain.POLYGON]: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359' as const,
   [Chain.OPTIMISM]: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85' as const,
+  [Chain.CELO]: '0xcebA9300f2b948710d2653dD7B07f33A8B32118C' as const,
 } satisfies Record<Exclude<Chain, Chain.ROBINHOOD>, MixedAddress>;
 
 const HTML_ENTITIES = new Map<string, string>([
