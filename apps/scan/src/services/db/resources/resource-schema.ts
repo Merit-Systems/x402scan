@@ -28,6 +28,8 @@ export const upsertResourceSchema = z.object({
           'iotex',
           'solana_devnet',
           'solana',
+          'robinhood',
+          'celo',
         ]),
         z
           .string()

@@ -118,6 +118,8 @@ enum AcceptsNetwork {
   solana
   polygon
   optimism
+  robinhood
+  celo
 }
 
 model Accepts {

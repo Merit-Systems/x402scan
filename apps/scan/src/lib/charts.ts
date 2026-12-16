@@ -5,6 +5,8 @@ const NETWORK_COLORS = {
   [Chain.SOLANA]: 'hsl(271, 100%, 71%)',
   [Chain.POLYGON]: 'hsl(272, 55%, 50%)',
   [Chain.OPTIMISM]: 'hsl(0, 91%, 71%)',
+  [Chain.ROBINHOOD]: 'hsl(72, 100%, 50%)',
+  [Chain.CELO]: 'hsl(61, 97%, 65%)',
 } satisfies Record<Chain, string>;
 
 export const networks = Object.values(Chain).map(chain => ({
