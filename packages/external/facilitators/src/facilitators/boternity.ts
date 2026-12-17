@@ -1,5 +1,5 @@
 import { Network } from '../types';
-import { USDC_BASE_TOKEN } from '../constants';
+import { USDC_BASE_TOKEN, USDC_SOLANA_TOKEN } from '../constants';
 
 import type {
   Facilitator,
@@ -16,6 +16,12 @@ const FACILITATOR_URL = 'https://boternity.com/facilitator';
 
 const EURC_BASE_TOKEN: Token = {
   address: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
+  decimals: 6,
+  symbol: 'EURC',
+};
+
+const EURC_SOLANA_TOKEN: Token = {
+  address: 'HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr',
   decimals: 6,
   symbol: 'EURC',
 };
@@ -53,6 +59,13 @@ export const boternityFacilitator = {
       {
         address: '0x2e460bb08295fd796a99c97cf11cefd12c9dc171',
         tokens: [USDC_BASE_TOKEN, EURC_BASE_TOKEN],
+        dateOfFirstTransaction: new Date('2026-12-17'),
+      },
+    ],
+    [Network.SOLANA]: [
+      {
+        address: 'H3Z2Sun5LtnpzP4R8bkGLMuBdZtKUJVQCNg4ERj1XMKX',
+        tokens: [USDC_SOLANA_TOKEN, EURC_SOLANA_TOKEN],
         dateOfFirstTransaction: new Date('2026-12-17'),
       },
     ],
