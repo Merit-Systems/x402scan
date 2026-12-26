@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { extractFieldsFromSchema } from './schema';
 import { Methods } from '@/types/x402';
 import {
+  coerceAcceptForV1Schema,
   normalizedAcceptSchema,
   type BazaarSchemaInput,
   type InputSchema,
@@ -94,5 +95,26 @@ describe('normalizedAcceptSchema', () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it('accepts a stored accept without extra, which the database returns as null', () => {
+    const result = normalizedAcceptSchema.safeParse(
+      coerceAcceptForV1Schema({
+        x402Version: 2,
+        accept: {
+          scheme: 'exact',
+          network: 'base',
+          maxAmountRequired: 10000n,
+          payTo: '0x1234567890123456789012345678901234567890',
+          asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+          maxTimeoutSeconds: 60,
+          outputSchema: { input: { type: 'http', method: 'GET' } },
+          extra: null,
+        },
+      })
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.data?.extra).toBeUndefined();
   });
 });
