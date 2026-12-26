@@ -69,7 +69,11 @@ export const normalizedAcceptSchema = z3.object({
   payTo: z3.string(),
   asset: z3.string(),
   maxTimeoutSeconds: z3.number(),
-  extra: z3.record(z3.string(), z3.any()).optional(),
+  // The database returns null when an accept has no extra.
+  extra: z3
+    .record(z3.string(), z3.any())
+    .nullish()
+    .transform(extra => extra ?? undefined),
   resource: z3.string().optional(),
   description: z3.string().optional(),
   mimeType: z3.string().optional(),
