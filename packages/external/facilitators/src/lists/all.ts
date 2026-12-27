@@ -30,8 +30,8 @@ import {
   cascadeFacilitator,
   fluxaFacilitator,
   figmentFacilitator,
-  threewsFacilitator,
   agentgatesFacilitator,
+  threewsFacilitator,
 } from '../facilitators';
 
 import { validateUniqueFacilitators } from './validate';
@@ -70,8 +70,8 @@ const FACILITATORS = validateUniqueFacilitators([
   cascadeFacilitator,
   fluxaFacilitator,
   figmentFacilitator,
-  threewsFacilitator,
   agentgatesFacilitator,
+  threewsFacilitator,
 ]);
 
 // Some facilitators take facilitator-specific props in their config
