@@ -30,6 +30,7 @@ import {
   cascadeFacilitator,
   fluxaFacilitator,
   figmentFacilitator,
+  agentgatesFacilitator,
   threewsFacilitator,
   braveFacilitator,
 } from '../facilitators';
@@ -70,6 +71,7 @@ const FACILITATORS = validateUniqueFacilitators([
   cascadeFacilitator,
   fluxaFacilitator,
   figmentFacilitator,
+  agentgatesFacilitator,
   threewsFacilitator,
   braveFacilitator,
 ]);

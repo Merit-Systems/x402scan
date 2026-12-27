@@ -30,5 +30,6 @@ export { bitrefill, bitrefillFacilitator } from './bitrefill';
 export { cascade, cascadeFacilitator } from './cascade';
 export { fluxa, fluxaFacilitator } from './fluxa';
 export { figment, figmentFacilitator } from './figment';
+export { agentgates, agentgatesFacilitator } from './agentgates';
 export { threews, threewsFacilitator } from './threews';
 export { braveFacilitator } from './brave';
