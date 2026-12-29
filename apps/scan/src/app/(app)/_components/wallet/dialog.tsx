@@ -38,7 +38,11 @@ export const WalletDialog: React.FC<Props> = ({
 
   const { currentUser } = useCurrentUser();
 
-  const initialChainParam = parseChain(searchParams.get('chain'));
+  // A fixed payment target takes precedence over an old onramp return URL.
+  const walletChain =
+    isFixed && initialChain
+      ? initialChain
+      : (parseChain(searchParams.get('chain')) ?? initialChain);
 
   return (
     <Dialog
@@ -46,13 +50,13 @@ export const WalletDialog: React.FC<Props> = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent
-        className="p-0 overflow-hidden sm:max-w-md"
+        className="block p-0 max-h-[90dvh] overflow-x-hidden overflow-y-auto sm:max-w-md"
         showCloseButton={false}
       >
         {connectedWallets.isConnected ? (
           <WalletChainProvider
             connectedWallets={connectedWallets}
-            initialChain={initialChainParam ?? initialChain}
+            initialChain={walletChain}
             isFixed={isFixed}
           >
             <DisplayWalletDialogContent
@@ -66,10 +70,7 @@ export const WalletDialog: React.FC<Props> = ({
             />
           </WalletChainProvider>
         ) : (
-          <WalletChainProvider
-            initialChain={initialChainParam ?? initialChain}
-            isFixed={isFixed}
-          >
+          <WalletChainProvider initialChain={walletChain} isFixed={isFixed}>
             <ConnectWalletDialogContent />
           </WalletChainProvider>
         )}
