@@ -2,6 +2,8 @@ import { useWalletClient } from 'wagmi';
 
 import { useIsInitialized } from '@coinbase/cdp-hooks';
 
+import { Button } from '@/components/ui/button';
+
 import { ConnectWalletState } from '../1-connect';
 import { LoadingState } from '../2-loading-balance';
 import { AddFundsState } from '../3-add-funds';
@@ -71,7 +73,13 @@ export const FetchEvm: React.FC<Props> = ({
     isTool,
   });
 
-  const { data: balance, isLoading: isLoadingBalance } = useEvmTokenBalance({
+  const {
+    data: balance,
+    isLoading: isLoadingBalance,
+    isSuccess,
+    isFetching,
+    invalidate,
+  } = useEvmTokenBalance({
     token: usdc(chain),
   });
 
@@ -111,6 +119,29 @@ export const FetchEvm: React.FC<Props> = ({
           newPrice={priceIncreaseInfo.newPrice}
         />
       </>
+    );
+  }
+
+  // Pending and failed reads can retain a previous balance. Retry only the balance
+  // query before offering a deposit or letting the user request the resource.
+  if (
+    isFetching ||
+    !isSuccess ||
+    balance === undefined ||
+    !Number.isFinite(balance) ||
+    balance < 0
+  ) {
+    return (
+      <Button
+        type="button"
+        variant="primaryOutline"
+        size="lg"
+        className="w-full"
+        disabled={isFetching}
+        onClick={invalidate}
+      >
+        {isFetching ? 'Checking USDC balance…' : 'Retry USDC balance'}
+      </Button>
     );
   }
 
