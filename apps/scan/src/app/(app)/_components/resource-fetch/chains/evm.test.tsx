@@ -86,6 +86,26 @@ describe('Base USDC payment balance', () => {
     }
   );
 
+  it.each([
+    { isPaused: true, data: 0 },
+    { isPaused: true, data: 1 },
+    { isPlaceholderData: true, data: 0 },
+    { isPlaceholderData: true, data: 1 },
+  ])('does not trust an unverified balance (%o)', result => {
+    balance.mockReturnValue({
+      ...result,
+      isSuccess: true,
+      isFetching: false,
+      invalidate,
+    });
+    const html = render();
+    expect(html).toContain('Retry USDC balance');
+    expect(html).not.toContain('Add Funds');
+    expect(html).not.toContain('Fetch');
+    expect(invalidate).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it.each([undefined, NaN, Infinity, -1])(
     'rejects unusable results (%s)',
     data => {

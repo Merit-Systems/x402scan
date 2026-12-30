@@ -78,6 +78,8 @@ export const FetchEvm: React.FC<Props> = ({
     isLoading: isLoadingBalance,
     isSuccess,
     isFetching,
+    isPaused,
+    isPlaceholderData,
     invalidate,
   } = useEvmTokenBalance({
     token: usdc(chain),
@@ -122,10 +124,12 @@ export const FetchEvm: React.FC<Props> = ({
     );
   }
 
-  // Pending and failed reads can retain a previous balance. Retry only the balance
-  // query before offering a deposit or letting the user request the resource.
+  // A paused refresh can report success with cached data. Require a completed
+  // balance read before offering a deposit or letting the user request the resource.
   if (
     isFetching ||
+    isPaused ||
+    isPlaceholderData ||
     !isSuccess ||
     balance === undefined ||
     !Number.isFinite(balance) ||

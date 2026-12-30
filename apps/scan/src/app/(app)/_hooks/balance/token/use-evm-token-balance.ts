@@ -15,7 +15,12 @@ interface Props {
   query?: UseBalanceParameters['query'];
 }
 
-export const useEvmTokenBalance = (props: Props): UseBalanceReturnType => {
+interface EvmTokenBalance extends UseBalanceReturnType {
+  isPaused: boolean;
+  isPlaceholderData: boolean;
+}
+
+export const useEvmTokenBalance = (props: Props): EvmTokenBalance => {
   const queryClient = useQueryClient();
 
   const { token, address: addressOverride, query } = props ?? {};
