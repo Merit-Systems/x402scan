@@ -341,6 +341,26 @@ export const getOrigin = async (id: string) => {
   };
 };
 
+/**
+ * Resolves a hostname or URL (e.g. `example.com`, `https://example.com/path`)
+ * to the id of the origin registered for it, or null if there is none.
+ */
+export const getOriginIdByHost = async (hostOrUrl: string) => {
+  const input = hostOrUrl.trim();
+  if (!URL.canParse(input) && !URL.canParse(`https://${input}`)) return null;
+  const { host } = new URL(URL.canParse(input) ? input : `https://${input}`);
+  if (!host) return null;
+
+  const origin = await scanDb.resourceOrigin.findFirst({
+    where: { origin: { in: [`https://${host}`, `http://${host}`] } },
+    // Prefer https when both schemes are registered
+    orderBy: { origin: 'desc' },
+    select: { id: true },
+  });
+
+  return origin?.id ?? null;
+};
+
 // Normalized through mixedAddressSchema (lowercases EVM addresses to match the
 // transfers MVs) and sorted for stable downstream cache keys
 export const getOriginPayToAddresses = async (
