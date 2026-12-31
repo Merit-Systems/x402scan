@@ -2,6 +2,8 @@ import { useWalletClient } from 'wagmi';
 
 import { useIsInitialized } from '@coinbase/cdp-hooks';
 
+import { Button } from '@/components/ui/button';
+
 import { ConnectWalletState } from '../1-connect';
 import { LoadingState } from '../2-loading-balance';
 import { AddFundsState } from '../3-add-funds';
@@ -11,7 +13,6 @@ import { PriceConfirmationDialog } from '../price-confirmation-dialog';
 import { useEvmTokenBalance } from '@/app/(app)/_hooks/balance/token/use-evm-token-balance';
 import { useEvmX402FetchWithConfirmation } from '@/app/(app)/_hooks/x402/evm-with-confirmation';
 
-import { convertTokenAmount } from '@/lib/token';
 import { usdc } from '@/lib/tokens/usdc';
 
 import type { SupportedChain } from '@/types/chain';
@@ -71,7 +72,15 @@ export const FetchEvm: React.FC<Props> = ({
     isTool,
   });
 
-  const { data: balance, isLoading: isLoadingBalance } = useEvmTokenBalance({
+  const {
+    rawBalance,
+    isLoading: isLoadingBalance,
+    isSuccess,
+    isFetching,
+    isPaused,
+    isPlaceholderData,
+    invalidate,
+  } = useEvmTokenBalance({
     token: usdc(chain),
   });
 
@@ -114,8 +123,31 @@ export const FetchEvm: React.FC<Props> = ({
     );
   }
 
-  // Check if we need to show insufficient funds for the initial price
-  if (!balance || balance < convertTokenAmount(maxAmountRequired)) {
+  // A paused refresh can report success with cached data. Require a completed
+  // balance read before offering a deposit or letting the user request the resource.
+  if (
+    isFetching ||
+    isPaused ||
+    isPlaceholderData ||
+    !isSuccess ||
+    rawBalance === undefined
+  ) {
+    return (
+      <Button
+        type="button"
+        variant="primaryOutline"
+        size="lg"
+        className="w-full"
+        disabled={isFetching}
+        onClick={invalidate}
+      >
+        {isFetching ? 'Checking USDC balance…' : 'Retry USDC balance'}
+      </Button>
+    );
+  }
+
+  // Compare USDC units before rounding for display. A free request needs no deposit.
+  if (rawBalance < maxAmountRequired) {
     return (
       <AddFundsState chain={chain} maxAmountRequired={maxAmountRequired} />
     );

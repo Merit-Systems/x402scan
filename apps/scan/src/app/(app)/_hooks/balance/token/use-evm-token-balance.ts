@@ -1,6 +1,7 @@
 import { useAccount, useBalance as useBalanceWagmi } from 'wagmi';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 
 import { CHAIN_ID } from '@/types/chain';
 
@@ -15,7 +16,15 @@ interface Props {
   query?: UseBalanceParameters['query'];
 }
 
-export const useEvmTokenBalance = (props: Props): UseBalanceReturnType => {
+const rawBalanceSchema = z.bigint().nonnegative();
+
+interface EvmTokenBalance extends UseBalanceReturnType {
+  rawBalance: bigint | undefined;
+  isPaused: boolean;
+  isPlaceholderData: boolean;
+}
+
+export const useEvmTokenBalance = (props: Props): EvmTokenBalance => {
   const queryClient = useQueryClient();
 
   const { token, address: addressOverride, query } = props ?? {};
@@ -33,6 +42,10 @@ export const useEvmTokenBalance = (props: Props): UseBalanceReturnType => {
 
   return {
     ...result,
+    rawBalance:
+      result.data?.decimals === token.decimals
+        ? rawBalanceSchema.safeParse(result.data.value).data
+        : undefined,
     data: result.data
       ? Number(result.data.value) / 10 ** result.data.decimals
       : undefined,
