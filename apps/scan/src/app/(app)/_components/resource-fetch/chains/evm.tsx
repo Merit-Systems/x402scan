@@ -13,7 +13,6 @@ import { PriceConfirmationDialog } from '../price-confirmation-dialog';
 import { useEvmTokenBalance } from '@/app/(app)/_hooks/balance/token/use-evm-token-balance';
 import { useEvmX402FetchWithConfirmation } from '@/app/(app)/_hooks/x402/evm-with-confirmation';
 
-import { convertTokenAmount } from '@/lib/token';
 import { usdc } from '@/lib/tokens/usdc';
 
 import type { SupportedChain } from '@/types/chain';
@@ -74,7 +73,7 @@ export const FetchEvm: React.FC<Props> = ({
   });
 
   const {
-    data: balance,
+    rawBalance,
     isLoading: isLoadingBalance,
     isSuccess,
     isFetching,
@@ -131,9 +130,7 @@ export const FetchEvm: React.FC<Props> = ({
     isPaused ||
     isPlaceholderData ||
     !isSuccess ||
-    balance === undefined ||
-    !Number.isFinite(balance) ||
-    balance < 0
+    rawBalance === undefined
   ) {
     return (
       <Button
@@ -149,8 +146,8 @@ export const FetchEvm: React.FC<Props> = ({
     );
   }
 
-  // Check if we need to show insufficient funds for the initial price
-  if (!balance || balance < convertTokenAmount(maxAmountRequired)) {
+  // Compare USDC units before rounding for display. A free request needs no deposit.
+  if (rawBalance < maxAmountRequired) {
     return (
       <AddFundsState chain={chain} maxAmountRequired={maxAmountRequired} />
     );

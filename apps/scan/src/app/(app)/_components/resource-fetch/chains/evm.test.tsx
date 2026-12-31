@@ -11,12 +11,16 @@ const { balance, execute, invalidate } = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }));
 
-vi.mock('wagmi', () => ({ useWalletClient: () => ({ data: {} }) }));
+vi.mock('wagmi', () => ({
+  useAccount: () => ({ address: '0x1111111111111111111111111111111111111111' }),
+  useWalletClient: () => ({ data: {} }),
+  useBalance: balance,
+}));
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: invalidate }),
+}));
 vi.mock('@coinbase/cdp-hooks', () => ({
   useIsInitialized: () => ({ isInitialized: true }),
-}));
-vi.mock('@/app/(app)/_hooks/balance/token/use-evm-token-balance', () => ({
-  useEvmTokenBalance: balance,
 }));
 vi.mock('@/app/(app)/_hooks/x402/evm-with-confirmation', () => ({
   useEvmX402FetchWithConfirmation: () => ({ mutate: execute }),
@@ -29,11 +33,11 @@ vi.mock('@/app/(app)/_components/wallet/dialog', () => ({
 }));
 vi.mock('next/image', () => ({ default: () => null }));
 
-function render() {
+function render(required = 250000n) {
   return renderToStaticMarkup(
     <FetchEvm
       chain={Chain.BASE}
-      maxAmountRequired={250000n}
+      maxAmountRequired={required}
       targetUrl="https://example.test/paid"
       allRequiredFieldsFilled
     />
@@ -50,14 +54,13 @@ describe('Base USDC payment balance', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([undefined, 0, 1])(
+  it.each([undefined, 0n, 1000000n])(
     'offers a retry instead of using a failed read with cached balance %s',
-    data => {
+    value => {
       balance.mockReturnValue({
-        data,
+        data: value === undefined ? undefined : { value, decimals: 6 },
         isSuccess: false,
         isError: true,
-        invalidate,
       });
       const html = render();
       expect(html).toContain('Retry USDC balance');
@@ -69,14 +72,13 @@ describe('Base USDC payment balance', () => {
     }
   );
 
-  it.each([undefined, 0, 1])(
+  it.each([undefined, 0n, 1000000n])(
     'waits during a refresh with cached balance %s',
-    data => {
+    value => {
       balance.mockReturnValue({
-        data,
-        isSuccess: data !== undefined,
+        data: value === undefined ? undefined : { value, decimals: 6 },
+        isSuccess: value !== undefined,
         isFetching: true,
-        invalidate,
       });
       const html = render();
       expect(html).toContain('Checking USDC balance');
@@ -87,16 +89,16 @@ describe('Base USDC payment balance', () => {
   );
 
   it.each([
-    { isPaused: true, data: 0 },
-    { isPaused: true, data: 1 },
-    { isPlaceholderData: true, data: 0 },
-    { isPlaceholderData: true, data: 1 },
+    { isPaused: true, value: 0n },
+    { isPaused: true, value: 1000000n },
+    { isPlaceholderData: true, value: 0n },
+    { isPlaceholderData: true, value: 1000000n },
   ])('does not trust an unverified balance (%o)', result => {
     balance.mockReturnValue({
       ...result,
+      data: { value: result.value, decimals: 6 },
       isSuccess: true,
       isFetching: false,
-      invalidate,
     });
     const html = render();
     expect(html).toContain('Retry USDC balance');
@@ -106,26 +108,52 @@ describe('Base USDC payment balance', () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, NaN, Infinity, -1])(
+  it.each([undefined, NaN, Infinity, -1n])(
     'rejects unusable results (%s)',
-    data => {
-      balance.mockReturnValue({ data, isSuccess: true, invalidate });
+    value => {
+      balance.mockReturnValue({
+        data: value === undefined ? undefined : { value, decimals: 6 },
+        isSuccess: true,
+      });
       expect(render()).toContain('Retry USDC balance');
     }
   );
 
-  it.each([0, 0.249999])(
-    'offers funding for a confirmed USDC balance of %s',
-    data => {
-      balance.mockReturnValue({ data, isSuccess: true, invalidate });
+  it('requires a new balance read if the decimals do not match USDC', () => {
+    balance.mockReturnValue({
+      data: { value: 250000n, decimals: 18 },
+      isSuccess: true,
+    });
+    expect(render()).toContain('Retry USDC balance');
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it.each([0n, 249999n])(
+    'offers funding for a confirmed balance of %s USDC units',
+    value => {
+      balance.mockReturnValue({
+        data: { value, decimals: 6 },
+        isSuccess: true,
+      });
       expect(render()).toContain('Add Funds');
       expect(execute).not.toHaveBeenCalled();
     }
   );
 
-  it('keeps the normal request available after a successful retry', () => {
-    balance.mockReturnValue({ data: 0.25, isSuccess: true, invalidate });
-    expect(render()).toContain('Fetch');
+  it('detects a one-unit shortfall when the display amounts round together', () => {
+    balance.mockReturnValue({
+      data: { value: 8589934592000001n, decimals: 6 },
+      isSuccess: true,
+    });
+    expect(render(8589934592000002n)).toContain('Add Funds');
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it.each([0n, 250000n])('allows an exact balance of %s units', value => {
+    balance.mockReturnValue({ data: { value, decimals: 6 }, isSuccess: true });
+    const html = render(value);
+    expect(html).toContain('Fetch');
+    expect(html).not.toContain('Add Funds');
     expect(execute).not.toHaveBeenCalled();
   });
 });
