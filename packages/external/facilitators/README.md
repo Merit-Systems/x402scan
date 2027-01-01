@@ -75,6 +75,7 @@ The following facilitators currently support resource discovery:
 - **Ultravioleta DAO** - Community-driven multichain facilitator
 - **RelAI** - AI infrastructure platform
 - **three.ws** - Self-hosted Solana facilitator for the three.ws agent economy
+- **Allotr** - Facilitator for APIs that sell to AI agents on Base
 
 ### Enumerate All Discoverable Facilitators
 
@@ -126,6 +127,7 @@ This package includes pre-configured integrations for the following X402 facilit
 | **Bitrefill**        | BASE, SOLANA  | No        | No                           |
 | **Cascade**          | BASE, SOLANA  | No        | No                           |
 | **three.ws**         | SOLANA        | ✅ Yes    | No                           |
+| **Allotr**           | BASE          | ✅ Yes    | Yes - API key                |
 
 ### Import Individual Facilitators
 
@@ -158,7 +160,11 @@ import {
 } from 'facilitators';
 
 // Facilitators requiring setup
-import { aurracloud, thirdweb, questflow } from 'facilitators';
+import { allotr, aurracloud, thirdweb, questflow } from 'facilitators';
+
+allotr({
+  apiKey: process.env.ALLOTR_API_KEY,
+});
 
 aurracloud({
   apiKey: process.env.AURRACLOUD_API_KEY,
